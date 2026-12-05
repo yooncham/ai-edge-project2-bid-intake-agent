@@ -4,5 +4,3 @@ __pycache__/
 .venv/
 venv/
 .env
-# stray screenshot folder created by mistake
-undefined/

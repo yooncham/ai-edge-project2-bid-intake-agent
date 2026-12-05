@@ -38,6 +38,8 @@ To change the code: edit `src/` or `data/`, then `python build.py` to rebuild `a
 - `HQ Branch Sales Folders (P2 demo)/`: 11 branches × Sep–Nov 2026; emails, call notes, site-visit and meeting notes, tender notices, stamped award / lost-bid scans, backlog reports, and `Sales targets FY2027-FY2029.csv`.
 - `Tokyo Branch Inbox (P2 demo)/`: 10 files for the week of Nov 22, 2026, including a Japanese transcript, a handwritten scan and a party notice (not a bid).
 
+![Branch pipeline run: share of each branch's target already won](docs/branch_pipeline_screenshot.png)
+
 ## Results and limits
 
 - Tokyo run: 10 files → 7 projects (2 merges, 1 file ignored, 1 conflict settled, 3 early leads). Pipeline: 401 files → 158 projects.
