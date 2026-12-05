@@ -62,17 +62,21 @@ The app is one self-contained HTML page that runs as a **Claude Artifact** on cl
 
 ## Setup
 
+**➡ Full step-by-step guide for new users: [SETUP.md](SETUP.md).** It covers a quick look with no accounts (2 minutes), publishing your own live copy, using a shared link, and troubleshooting.
+
+In short:
+
 **You need:**
 - A claude.ai account that can publish and open Artifacts
 - The Google Drive connector, connected in claude.ai **Settings → Connectors** (only for live runs)
 - Python 3 (standard library only), and only if you change the code
 
 **Steps:**
-1. Publish `app/bid-intake-agent.html` as a Claude Artifact with the capabilities listed under [Runtime](#runtime). For example, ask Claude (in claude.ai or Claude Code) to publish this file as an artifact.
+1. Publish `app/bid-intake-agent.html` as a Claude Artifact and declare the capabilities in `app/capabilities.json` (listed under [Runtime](#runtime)). For example, ask Claude Code to do both.
 2. Open the artifact and allow it to use Google Drive when asked.
 3. Press **Set up demo data in my Google Drive**. This copies `demo_data/` into your Drive (optionally into a folder you paste a link to). It is safe to run again: files already there are skipped. It takes about 3–6 minutes.
 
-No Claude or Drive access? Skip steps 2–3 and press **Show prepared result** on either tab. It replays the saved answers in `data/prepared_*.json`.
+No Claude or Drive access? Serve the app locally (`python3 -m http.server 8765 --directory app`), open http://localhost:8765/bid-intake-agent.html and press **Show prepared result** on either tab. It replays the saved answers in `data/prepared_*.json`.
 
 ## Usage
 
@@ -83,7 +87,7 @@ No Claude or Drive access? Skip steps 2–3 and press **Show prepared result** o
 3. Press **Run agent**. The agent reads the 10 files, merges them into projects, ignores non-bids (with a reason), and grades each project A–D.
 4. Review the list. A and B bids go to a person first. Projects with too few facts appear as early leads with no grade.
 5. Tick the recipients and press **Approve and prepare email**, or **Save list as CSV**. Nothing is sent until you approve.
-6. Press **Send to head office**. The files and the graded list are copied to `HQ Branch Sales Folders › Tokyo Branch › 2026-11`.
+6. Press **Send to head office**. The files and the graded list are copied to `HQ Branch Sales Folders (P2 demo) › 04 Tokyo Branch › 2026-11`.
 
 ### Branch pipeline (head office, monthly)
 
@@ -127,6 +131,8 @@ This writes `app/bid-intake-agent.html`. Publish it again as an artifact to see 
 | Path | Content |
 |---|---|
 | `app/bid-intake-agent.html` | The complete app (one file) |
+| `app/capabilities.json` | What the published artifact may use (Claude, Google Drive, shared storage) |
+| `SETUP.md` | Step-by-step setup guide |
 | `src/app.js`, `src/score.js`, `src/page.html` | Agent logic, Project 1 scorer, page layout |
 | `prompts/` | The three Claude prompts, word for word |
 | `data/` | Model parameters, prepared demo answers, map, typical project |
