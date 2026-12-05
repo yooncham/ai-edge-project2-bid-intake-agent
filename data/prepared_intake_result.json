@@ -1,0 +1,222 @@
+{
+ "projects": [
+  {
+   "id": "P01",
+   "name": "Hinode Hotels – Shinagawa hotel",
+   "client": "Hinode Hotels",
+   "location": "Shinagawa, Tokyo",
+   "start": "2027-10",
+   "end": "2030-03",
+   "amount": 12.3,
+   "filled": [],
+   "conflicts": [],
+   "missing": [],
+   "files": [
+    "2026-11-23_CallNotes_Hinode-Hotels.txt"
+   ],
+   "fields": {
+    "REGION": "Kanto",
+    "SECTOR": "Private",
+    "ACQ_TYPE": "Negotiated",
+    "USE_GROUP": "Lodging",
+    "STRUCT_MAIN": "Mixed",
+    "GFA": 24700,
+    "FL_ABV": 22,
+    "FL_BLW": 2,
+    "SITE_AREA": 2400,
+    "PLAN_DUR_MO": 29
+   }
+  },
+  {
+   "id": "P02",
+   "name": "Kaede Medical Group – Saitama hospital",
+   "client": "Kaede Medical Group",
+   "location": "Saitama",
+   "start": "2027-04",
+   "end": "2028-09",
+   "amount": 12.4,
+   "filled": [],
+   "conflicts": [],
+   "missing": [
+    "Only a budget update this week; other facts are in earlier files"
+   ],
+   "files": [
+    "2026-11-24_Email_Kaede-Medical-Group_budget-update.eml"
+   ],
+   "fields": {
+    "SECTOR": null,
+    "ACQ_TYPE": null,
+    "USE_GROUP": null,
+    "STRUCT_MAIN": null,
+    "GFA": null,
+    "FL_ABV": null,
+    "FL_BLW": null,
+    "SITE_AREA": null,
+    "PLAN_DUR_MO": null,
+    "REGION": "Kanto"
+   }
+  },
+  {
+   "id": "P03",
+   "name": "Akebono Realty – Shinagawa tower",
+   "client": "Akebono Realty",
+   "location": "Shinagawa, Tokyo",
+   "start": null,
+   "end": null,
+   "amount": null,
+   "filled": [],
+   "conflicts": [],
+   "missing": [
+    "Only a shortlist notice this week; other facts are in earlier files"
+   ],
+   "files": [
+    "2026-11-23_Email_Akebono-Realty_shortlist.eml"
+   ],
+   "fields": {
+    "SECTOR": null,
+    "ACQ_TYPE": null,
+    "USE_GROUP": null,
+    "STRUCT_MAIN": null,
+    "GFA": null,
+    "FL_ABV": null,
+    "FL_BLW": null,
+    "SITE_AREA": null,
+    "PLAN_DUR_MO": null,
+    "REGION": "Kanto"
+   }
+  },
+  {
+   "id": "P04",
+   "name": "Seiran Data – Koto data center",
+   "client": "Seiran Data",
+   "location": "Koto, Tokyo",
+   "start": "2027-08",
+   "end": "2028-10",
+   "amount": 9.0,
+   "filled": [
+    {
+     "field": "Contract type, schedule, budget, site area",
+     "value": "Negotiated; 2027-08 – 2028-10; ¥9.0bn; 5,300 m²",
+     "source": "2026-11-24_Email_Seiran-Data_schedule-and-budget.eml"
+    }
+   ],
+   "conflicts": [],
+   "missing": [],
+   "files": [
+    "2026-11-22_HandwrittenMemo_scan_Seiran-Data.jpg",
+    "2026-11-24_Email_Seiran-Data_schedule-and-budget.eml"
+   ],
+   "fields": {
+    "REGION": "Kanto",
+    "SECTOR": "Private",
+    "ACQ_TYPE": "Negotiated",
+    "USE_GROUP": "Data Center",
+    "STRUCT_MAIN": "RC",
+    "GFA": 13200,
+    "FL_ABV": 4,
+    "FL_BLW": 0,
+    "SITE_AREA": 5300,
+    "PLAN_DUR_MO": 14
+   },
+   "why_same": "Same client (Seiran Data) and the same new data center project: the handwritten memo first, then the follow-up email."
+  },
+  {
+   "id": "P05",
+   "name": "Tokiwa Foods – Koto plant",
+   "client": "Tokiwa Foods",
+   "location": "Koto, Tokyo",
+   "start": null,
+   "end": "2029-12",
+   "amount": 10.0,
+   "filled": [],
+   "conflicts": [],
+   "missing": [
+    "Size, floors, structure, contract type and schedule (early lead)"
+   ],
+   "files": [
+    "2026-11-23_Email_Tokiwa-Foods_new-lead.eml"
+   ],
+   "fields": {
+    "REGION": "Kanto",
+    "SECTOR": "Private",
+    "ACQ_TYPE": null,
+    "USE_GROUP": "Production",
+    "STRUCT_MAIN": null,
+    "GFA": null,
+    "FL_ABV": null,
+    "FL_BLW": null,
+    "SITE_AREA": null,
+    "PLAN_DUR_MO": null
+   }
+  },
+  {
+   "id": "P06",
+   "name": "Shinagawa Ward – Oi elementary school",
+   "client": "Shinagawa Ward",
+   "location": "Shinagawa, Tokyo",
+   "start": "2027-07",
+   "end": "2029-03",
+   "amount": 5.1,
+   "filled": [],
+   "conflicts": [
+    {
+     "field": "Floor area",
+     "values": "~12,000 m² (email) vs 11,800 m² (official notice)",
+     "chosen": "11,800 m²",
+     "why": "official notice"
+    }
+   ],
+   "missing": [],
+   "files": [
+    "2026-11-22_Email_Shinagawa-Ward_tender-heads-up.eml",
+    "2026-11-24_TenderNotice_Shinagawa-Ward.txt"
+   ],
+   "fields": {
+    "REGION": "Kanto",
+    "SECTOR": "Public",
+    "ACQ_TYPE": "Bid",
+    "USE_GROUP": "Education",
+    "STRUCT_MAIN": "RC",
+    "GFA": 11800,
+    "FL_ABV": 5,
+    "FL_BLW": 1,
+    "SITE_AREA": 9200,
+    "PLAN_DUR_MO": 20
+   },
+   "why_same": "Same school tender by Shinagawa Ward: the heads-up email and the official notice."
+  },
+  {
+   "id": "P07",
+   "name": "Minami Homes – Shinjuku residence",
+   "client": "Minami Homes",
+   "location": "Shinjuku, Tokyo",
+   "start": "2027-10",
+   "end": "2030-06",
+   "amount": 7.2,
+   "filled": [],
+   "conflicts": [],
+   "missing": [],
+   "files": [
+    "2026-11-24_会議録音文字起こし_Minami-Homes.txt"
+   ],
+   "fields": {
+    "REGION": "Kanto",
+    "SECTOR": "Private",
+    "ACQ_TYPE": "Design-Build Negotiated",
+    "USE_GROUP": "Housing",
+    "STRUCT_MAIN": "RC",
+    "GFA": 19700,
+    "FL_ABV": 29,
+    "FL_BLW": 0,
+    "SITE_AREA": 1200,
+    "PLAN_DUR_MO": 32
+   }
+  }
+ ],
+ "ignored": [
+  {
+   "file": "2026-11-24_Email_Internal_year-end-party.eml",
+   "reason": "Internal notice about the year-end party. Not about any construction project, so it is not used."
+  }
+ ]
+}

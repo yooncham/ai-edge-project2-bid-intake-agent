@@ -1,0 +1,466 @@
+<title>Bid Intake Agent</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an agent console. Left = the shared sales inbox; right = the lead's instruction, the agent's live work log, the graded list, and the hand-off. */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#eef0f3; --ink:#14171c; --muted:#5b616d; --hair:#dde0e6;
+  --brand:#0057a8; --brand-soft:#e2edf8; --brand-ink:#ffffff; --amber:#f2b33d; --amber-soft:#fff3d6; --red:#d7001d; --black:#14171c;
+  --gA:#c8323c; --gB:#d2691e; --gC:#2f7fb5; --gD:#1e8a5f; --gA-soft:#fde4e6; --gB-soft:#fdeedd; --gC-soft:#e0eef8; --gD-soft:#dcf2e8;
+  --shadow:rgba(20,23,28,.07); --focus:#0057a8; --won:#14171c;
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif; --f-body:"DM Sans","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --surface:#181b21; --surface-2:#22262e; --ink:#eef0f3; --muted:#a4aab5; --hair:#2e333c;
+  --brand:#5aa7ff; --brand-soft:#16304d; --brand-ink:#0f1115; --amber:#ffcf52; --amber-soft:#433618; --red:#ff4d5e; --black:#000000;
+  --gA:#ff7b83; --gB:#ffad5c; --gC:#6cc4f2; --gD:#4fd6a2; --gA-soft:#4a2230; --gB-soft:#4a3320; --gC-soft:#1d3a55; --gD-soft:#173f37;
+  --shadow:rgba(0,0,0,.35); --focus:#5aa7ff; --won:#eef0f3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#181b21; --surface-2:#22262e; --ink:#eef0f3; --muted:#a4aab5; --hair:#2e333c;
+  --brand:#5aa7ff; --brand-soft:#16304d; --brand-ink:#0f1115; --amber:#ffcf52; --amber-soft:#433618; --red:#ff4d5e; --black:#000000;
+  --gA:#ff7b83; --gB:#ffad5c; --gC:#6cc4f2; --gD:#4fd6a2; --gA-soft:#4a2230; --gB-soft:#4a3320; --gC-soft:#1d3a55; --gD-soft:#173f37;
+  --shadow:rgba(0,0,0,.35); --focus:#5aa7ff; --won:#eef0f3; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+header.top h1{font-size:38px;font-weight:800}
+header.top h1 em{font-style:normal;color:var(--brand);box-shadow:inset 0 -.16em 0 var(--red)}
+/* corporate colour band: blue · red · black */
+.cband{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-bottom:-6px}
+.cband i{display:block}.cband i:nth-child(1){flex:5;background:var(--brand)}.cband i:nth-child(2){flex:1;background:var(--red)}.cband i:nth-child(3){flex:2;background:var(--black)}
+header.top .label{color:var(--brand)}
+header.top .label::before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);margin-right:7px;vertical-align:0}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:64ch}
+.pill{border:1px solid var(--hair);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:12px}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 1px 2px var(--shadow),0 8px 24px var(--shadow)}
+.panel h2{font-size:18px;font-weight:700}
+.sub{color:var(--muted);font-size:13px;margin-top:-6px}
+.inbox{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.files{display:flex;flex-direction:column;gap:4px;max-height:560px;overflow:auto;margin:0 -6px;padding:0 6px}
+.file{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;background:none;color:inherit;font:inherit;text-align:left;width:100%}
+.file:hover{background:var(--surface-2)}
+.file.on{border-color:var(--brand);background:var(--brand-soft)}
+.file .k{font-size:10px;font-weight:700;letter-spacing:.06em;text-align:center;border-radius:6px;padding:2px 0;background:var(--surface-2);color:var(--muted)}
+.file .k.Email{background:#e3f0ff;color:#1d5fb8}.file .k.Scan{background:#fff0d6;color:#9a5b00}.file .k.Transcript{background:#eee5ff;color:#6a3fc2}.file .k.Memo{background:#e2f5ec;color:#1c7a50}.file .k.PDF{background:#fde4e6;color:#a8323a}
+.file .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file.dim .n{text-decoration:line-through;color:var(--muted)}
+.preview{border:1px solid var(--hair);border-radius:10px;background:var(--surface-2);overflow:hidden}
+.pv-head{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-bottom:1px solid var(--hair);background:var(--surface)}
+.pv-head .pv-n{flex:1;min-width:0;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-x{font:inherit;font-size:18px;line-height:1;width:30px;height:30px;border-radius:8px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);cursor:pointer;flex:none}
+.pv-x:hover{border-color:var(--brand)}
+.pv-body{padding:10px;max-height:300px;overflow:auto;font-family:var(--f-mono);font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pv-body img{width:100%;border-radius:6px}
+.range{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+.range select{grid-column:1 / -1}
+.empty{border:2px dashed var(--hair);border-radius:10px;padding:22px 12px;text-align:center;color:var(--muted);font-size:13px}
+.file .add{font-size:10px;font-weight:700;color:var(--brand);margin-left:6px}
+.file .n{display:flex;min-width:0}.file .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.checking{opacity:.55}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:9px 16px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--hair)}.btn.ghost:hover{border-color:var(--brand)}
+.btn.small{padding:5px 10px;font-size:12.5px;border-radius:8px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid transparent;border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:64px;resize:vertical}
+/* instruction */
+.say{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:#fff;background:var(--ink)}
+.avatar.ai{background:var(--brand)}
+.bubble{background:var(--surface-2);border-radius:4px 14px 14px 14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.bubble.ai{background:var(--brand-soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:12.5px;color:var(--muted)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{border:1px solid var(--hair);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;background:var(--surface)}
+.step b{font-family:var(--f-display);font-size:15px}
+.step span{font-size:12px;color:var(--muted)}
+.step.on{border-color:var(--brand);background:var(--brand-soft)}
+.step.done{border-color:var(--gD);background:var(--gD-soft)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;font-size:13px}
+.log li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.log li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:var(--muted)}
+.log li.merge i{background:var(--brand)}.log li.fill i{background:var(--gD)}.log li.warn i{background:var(--gB)}.log li.skip i{background:var(--gA)}.log li.read i{background:var(--muted)}.log li.grade i{background:var(--ink)}
+.log li.live i{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+/* results */
+.trace{border:1px solid var(--hair);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
+.trace h3{font-size:15px;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.flow .fb{border-radius:999px;padding:4px 12px;font-weight:700;background:var(--surface);border:1px solid var(--hair)}
+.flow .fb.m{color:#6a3fc2;border-color:#cdb8f5}.flow .fb.x{color:#a8323a;border-color:#f2b9be}.flow .fb.r{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.trace details{border-top:1px solid var(--hair);padding-top:8px}
+.trace summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.grp{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--hair)}
+.grp .why{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.fl{display:flex;flex-direction:column;gap:3px}
+.fl button{font:inherit;font-size:12px;text-align:left;background:none;border:none;color:var(--brand);cursor:pointer;padding:2px 0;overflow-wrap:anywhere}
+.fl button:hover{text-decoration:underline}
+.fl button::before{content:"📄 "}
+.fset{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:-4px}
+.fset .fname{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.fedit{display:flex;flex-direction:column;gap:8px;border:1px solid var(--hair);border-radius:10px;padding:10px;background:var(--surface-2)}
+.does{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.does-t{font-size:13.5px;font-weight:600}
+.does ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:3px;font-size:13.5px}
+.does li::marker{color:var(--brand);font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#uploadBtn{cursor:pointer}
+.clist{display:flex;flex-direction:column;gap:6px}
+.clist .crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.clist .crow .r{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.9fr) auto;gap:8px;align-items:center}
+@media (max-width:640px){.addrow{grid-template-columns:1fr 1fr}.addrow .btn{grid-column:1 / -1}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--hair)}
+.tab{font:inherit;background:none;border:none;border-bottom:3px solid transparent;padding:10px 14px 9px;cursor:pointer;color:var(--muted);font-weight:700;font-family:var(--f-display);font-size:17px;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left}
+.tab span{font-family:var(--f-body);font-size:12px;font-weight:500}
+.tab.on{color:var(--ink);border-bottom-color:var(--brand)}
+#viewPipe{display:flex;flex-direction:column;gap:20px}
+#pBody{display:flex;flex-direction:column;gap:16px}
+.ph-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.ph-ctl{display:flex;flex-direction:column;gap:4px;min-width:250px}
+.prun{display:flex;flex-direction:column;gap:10px}
+.pstat{font-size:13px;color:var(--muted);margin:0}
+.pstat b{color:var(--ink)}
+.asof{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:13px;font-weight:700;border:none;background:none;padding:7px 14px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--brand);color:var(--brand-ink)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px var(--shadow)}
+.kpi .k{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font-family:var(--f-display);font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.won .v{color:var(--won)}.kpi.gap .v{color:var(--gA)}.kpi.low .v{color:var(--gD)}.kpi.high .v{color:var(--gB)}
+.pgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.pgrid h3{font-size:15px}
+.pmap svg{width:100%;height:auto;display:block}
+.pmap .land{fill:var(--surface-2);stroke:var(--hair);stroke-width:1.2;stroke-linejoin:round}
+.pmap .dots{fill:var(--muted);opacity:.42}
+.pmap .sea{fill:none}
+.pmap .mk{cursor:pointer}
+.pmap .mk text{font-family:var(--f-body);font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.pmap .mk text.pct{font-size:11px;font-weight:700}
+.pmap .mk.sel .ring-bg{stroke:var(--brand);stroke-width:3}
+.pmap .ring-bg{fill:var(--surface);stroke:var(--hair);stroke-width:1.5}
+.pmap .lead{stroke:var(--muted);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.pbars{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.brow{display:grid;grid-template-columns:118px minmax(0,1fr) 92px;gap:10px;align-items:center;cursor:pointer;border-radius:8px;padding:3px 4px;border:1px solid transparent;font:inherit;background:none;color:inherit;text-align:left;width:100%}
+.brow:hover{background:var(--surface-2)}
+.brow.sel{border-color:var(--brand);background:var(--brand-soft)}
+.brow .bn{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bn small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.track{position:relative;height:22px;background:var(--surface-2);border-radius:6px}
+.track .seg2{position:absolute;top:0;bottom:0}
+.track .tgt{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.brow .bv{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}
+.brow .bv b{font-size:13px}
+.brow .bv .short{color:var(--gA)}.brow .bv .ok{color:var(--gD)}
+.c-won{background:var(--won)}
+.c-D{background:var(--gD)}.c-C{background:var(--gC)}.c-B{background:var(--gB)}.c-A{background:var(--gA)}
+.track .seg2.c-won{border-radius:6px 0 0 6px;box-shadow:inset -2px 0 0 var(--surface)}
+.track .seg2:not(.c-won){top:8px;bottom:8px;box-shadow:inset -1.5px 0 0 var(--surface)}
+.legend .lgw,.legend .lgp{display:inline-flex;align-items:center;gap:4px}
+.legend .lgp i{margin-left:8px}
+.legend i.thin{height:4px;width:16px;border-radius:2px;vertical-align:2px}.c-q{background:repeating-linear-gradient(45deg,var(--muted) 0 3px,transparent 3px 6px);opacity:.55}
+.pdh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.pdh h2 small{font-size:15px;color:var(--muted);font-weight:600;margin-left:6px}
+.verdict{border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:8px;padding:10px 14px;font-size:14px}
+.ptbl{width:100%;border-collapse:collapse;font-size:13px}
+.ptbl th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--hair);padding:6px 6px}
+.ptbl td{border-bottom:1px solid var(--hair);padding:8px 6px;vertical-align:top}
+.ptbl tr.lost td{opacity:.55}
+.ptbl .amt{font-family:var(--f-mono);white-space:nowrap}
+.st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px}
+.st.won{background:var(--won);color:var(--surface)}.st.pipeline{background:var(--brand-soft);color:var(--brand)}.st.lost{background:var(--surface-2);color:var(--muted)}
+.tl{display:flex;flex-direction:column;gap:3px}
+.tl div{font-size:12px;line-height:1.35}
+.tl b{font-family:var(--f-mono);font-size:11px;color:var(--brand);margin-right:4px}
+.ptbl select{width:auto;padding:4px 6px;font-size:12px}
+.g.gq{background:var(--surface-2);color:var(--muted);border:1px dashed var(--muted)}
+.pempty p{margin:0}
+.ftabs{display:inline-flex;gap:6px}
+@media (max-width:980px){.pgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.brow{grid-template-columns:84px minmax(0,1fr) 74px}.ptbl .hide-s{display:none}}
+.fastsw{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}.fastsw input{width:auto;accent-color:var(--brand)}
+.hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.dslist{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.dsbar{height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.dsbar span{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.myb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.myb select{width:auto;font-weight:700}
+.handoff{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--brand);border-radius:12px;padding:12px 14px;background:var(--brand-soft)}
+.handoff .ho-t{flex:1;min-width:220px}
+.handoff .ho-t p{margin:2px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{border:1px solid var(--hair);border-radius:10px;padding:6px 12px;font-size:12.5px;background:var(--surface)}
+.stat b{font-family:var(--f-display);font-size:18px;margin-right:4px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--hair);vertical-align:top}
+td.mono{white-space:nowrap}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.g{font-family:var(--f-display);font-weight:800;font-size:15px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--g)}
+.g.q{background:var(--muted)}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;margin:1px 2px 1px 0;background:var(--surface-2)}
+.tag.large{background:var(--amber-soft)}
+.tag.drv{background:var(--gA-soft)}
+.tag.fill{background:var(--gD-soft)}.tag.conf{background:var(--gB-soft)}.tag.miss{background:var(--gA-soft)}.tag.src{background:var(--brand-soft)}
+tr.detail td{background:var(--surface-2);font-size:12.5px}
+.linkish{background:none;border:none;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:0}
+/* route */
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.who label{display:flex;gap:8px;align-items:center;border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;background:var(--surface)}
+.who input{width:auto}
+.who .r{font-size:11px;color:var(--muted)}
+.addr{font-family:var(--f-mono);background:var(--brand-soft);border-radius:8px;padding:3px 8px;user-select:all;font-size:12.5px}
+.mailbody{font-family:var(--f-mono);font-size:12px;min-height:220px}
+.foot{color:var(--muted);font-size:12px;max-width:90ch}
+@media (max-width:900px){.main{grid-template-columns:1fr}.inbox{position:static}.steps{grid-template-columns:repeat(2,1fr)}}
+/* analysis stage: same dark neon look in both themes on purpose */
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#070b1f;border:1px solid #1d2a5c;box-shadow:0 10px 36px rgba(20,30,90,.3);max-height:520px;transition:max-height .45s ease,opacity .45s ease,margin .45s ease}
+.stage.fold{max-height:0;opacity:0;border-width:0}
+.stage canvas{display:block;width:100%;height:auto}
+.st-hud{position:absolute;left:14px;top:11px;right:44px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12px;color:#9fb2ff}
+.st-hud b{color:#e8ecff;font-weight:600}
+.st-ph{color:#5ef2ff;letter-spacing:.1em;text-transform:uppercase}
+.st-cap{position:absolute;left:14px;bottom:10px;right:14px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12px;color:#d9e1ff;pointer-events:none;text-shadow:0 0 8px rgba(94,242,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-x{position:absolute;top:6px;right:8px;width:28px;height:28px;border-radius:8px;border:1px solid #2a3a7a;background:rgba(20,30,80,.7);color:#cfd8ff;font-size:16px;line-height:1;cursor:pointer}
+.st-x:focus-visible{outline:2px solid #5ef2ff;outline-offset:2px}
+#stageHostI .stage{margin-bottom:20px}
+#stageHostP .stage{margin-bottom:20px}
+@media (max-width:640px){.st-hud{font-size:10px}.st-cap{font-size:10.5px}}
+</style>
+
+<div class="wrap">
+  <div class="cband" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="top">
+    <div>
+      <div class="label">15.071 Project 2 · prototype</div>
+      <h1>Bid <em>Intake</em> Agent</h1>
+      <p>The sales team drops emails, memo scans, call transcripts and memos into shared folders. The agent reads them, merges files about the same project, fills gaps, grades each bid A (highest risk) to D (lowest risk) with the Project 1 model, and either hands off this week’s list or adds everything up by branch against the sales targets.</p>
+    </div>
+    <div class="hdr-r"><span class="pill">Demo data: made-up files in Google Drive</span><label class="fastsw" title="Uses a quicker Claude model and reads files in parallel, so a live run takes about 20 seconds. Turn off for the most careful reading."><input type="checkbox" id="fastMode" checked> Fast mode</label><div class="row"><button class="btn ghost small" id="dsOpen" type="button">Set up demo data in my Google Drive</button><button class="btn ghost small" id="dsReset2" type="button" title="Go back to the state right after set-up">↺ Reset demo</button></div></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab on" id="tabIntake" type="button" role="tab" aria-selected="true">Bid intake <span>one inbox → graded list</span></button>
+    <button class="tab" id="tabPipe" type="button" role="tab" aria-selected="false">Branch pipeline <span>all branches → sales vs targets</span></button>
+  </nav>
+
+  <section class="panel" id="dsPanel" hidden>
+    <div class="ph-row"><h2>Set up the demo data in your own Google Drive</h2><button class="pv-x" id="dsClose" type="button" aria-label="Close">×</button></div>
+    <p class="sub">One click copies the made-up demo files into your Google Drive, so the agent works in your own account. It is safe to run again: files that are already there are skipped.</p>
+    <ul class="dslist">
+      <li><b>HQ Branch Sales Folders (P2 demo)</b>: 11 branch folders × Sep / Oct / Nov 2026, about 390 files (weeks 1–3 of November already in).</li>
+      <li><b>Tokyo Branch Inbox (P2 demo)</b>: this week’s 10 files for the Tokyo Branch (week 4 of November).</li>
+      <li><b>Branch pipeline</b>: starts with September to week 3 of November already read, as if the earlier monthly runs had happened.</li>
+    </ul>
+    <label class="label" for="dsParent">Where to put them (optional)</label>
+    <input id="dsParent" type="text" placeholder="Paste a Google Drive folder link. Leave empty to use My Drive.">
+    <div class="row"><button class="btn" id="dsGo" type="button">Create the demo folders</button><span class="note" id="dsNote" role="status"></span></div>
+    <p class="note"><b>Reset demo</b> puts everything back to the moment right after set-up, so you can show the demo again: it removes the files that Bid intake sent to head office (and any other file added later), puts back any demo file that went missing, puts the saved Branch pipeline back to the end of week 3 of November, and clears both screens. The email recipient list is kept.</p>
+    <div class="dsbar" id="dsBar" hidden><span id="dsFill"></span></div>
+    <p class="note">Takes about 3–6 minutes. Uses your own Google Drive connection. When it finishes, both tabs switch to your new folders.</p>
+  </section>
+
+  <div id="viewIntake">
+  <div id="stageHostI"></div>
+  <div class="main">
+    <aside class="panel inbox">
+      <div class="myb"><label class="label" for="myBranch">Your branch</label><select id="myBranch"></select></div>
+      <h2 id="inboxTitle">Tokyo Branch · sales inbox</h2>
+      <div class="fset"><span class="label">Folder</span><span class="fname" id="fName"><a href="https://drive.google.com/drive/folders/1r1lDMgAZawE_itwZd2ptf9rc0h8W7aqE" target="_blank" rel="noopener">Tokyo Branch Inbox (P2 demo)</a> <span class="note">(demo folder)</span></span><button class="linkish" id="fChange" type="button">Change</button></div>
+      <div class="fedit" id="fEdit" hidden>
+        <input id="fInput" type="text" placeholder="Paste a Google Drive folder link" aria-label="Google Drive folder link">
+        <div class="row"><button class="btn small" id="fSave" type="button">Use this folder</button><button class="btn ghost small" id="fReset" type="button" hidden>Back to the demo folder</button></div>
+        <p class="note">The agent keeps using this folder for you until you change it. Your team can agree on one shared folder.</p>
+        <p class="note" id="fNote" role="status"></p>
+      </div>
+      <p class="sub" id="inboxSub">Not checked yet. Choose the dates, then press Run agent, or check the folder first to look at the files.</p>
+      <div class="range">
+        <select id="dPreset" aria-label="Date range">
+          <option value="demo">Nov 22 – 28, 2026 (this week, demo)</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="custom">Custom dates</option>
+        </select>
+        <label class="label" for="dFrom">From</label><input id="dFrom" type="date" value="2026-11-22">
+        <label class="label" for="dTo">To</label><input id="dTo" type="date" value="2026-11-28">
+      </div>
+      <div class="row"><button class="btn ghost small" id="checkFolder" type="button">Check folder</button><span class="note">Optional: look at the files before running.</span></div>
+      <div class="files" id="files"></div>
+      <button class="btn ghost small" id="useDemo" type="button" hidden>Use the built-in demo copy instead</button>
+      <div class="preview" id="preview" hidden>
+        <div class="pv-head"><span class="pv-n" id="pvName"></span><a class="btn ghost small" id="pvOpen" target="_blank" rel="noopener" hidden>Open in Drive</a><button type="button" class="pv-x" id="pvClose" aria-label="Close preview" title="Close (Esc)">×</button></div>
+        <div class="pv-body" id="pvBody"></div>
+      </div>
+      <p class="note">Add files to the Google Drive folder (.txt, .eml, .md, .pdf, .docx, .jpg, .png):</p>
+      <div class="row"><label class="btn ghost small" for="upload" id="uploadBtn">Choose files…</label><span class="note" id="uploadName">No files chosen</span></div>
+      <input id="upload" class="vh" type="file" multiple accept=".txt,.eml,.md,.pdf,.docx,.jpg,.jpeg,.png">
+      <p class="note" id="upNote">The inbox is the Google Drive folder chosen at the top. Files you add here land in it, dated today; files added in Drive show up here too. Uses your own Google Drive connection.</p>
+    </aside>
+
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <section class="panel">
+        <div>
+          <div class="bubble">
+            <label class="label" for="instr">Your request to the agent</label>
+            <textarea id="instr">Make this week’s new-bid list from our branch inbox.</textarea>
+            <div class="row">
+              <button class="btn" id="runLive" type="button">Run agent</button>
+              <button class="btn ghost" id="runPrepared" type="button">Show prepared result</button>
+              <button class="btn ghost small" id="stopBtn" type="button" hidden>Stop</button>
+              <button class="btn ghost small" id="startOver" type="button" hidden title="Clear everything and go back to the empty start page">↺ Start over</button>
+            </div>
+            <div class="does">
+              <p class="does-t">One click on <b>Run agent</b> does all of this:</p>
+              <ol>
+                <li>Looks in the folder for files from the dates on the left</li>
+                <li>Reads every file: emails, scans, transcripts, memos</li>
+                <li>Merges files about the same project and fills gaps</li>
+                <li>Leaves out files that are not a construction bid</li>
+                <li>Grades each project A–D with the Project 1 model</li>
+                <li>Asks you who gets the list. Nothing is sent until you approve</li>
+              </ol>
+              <p class="note">Takes about 1–3 minutes and uses your Claude account. <b>Show prepared result</b> replays the correct demo answer without calling Claude.</p>
+              <p class="note" id="runNote"></p>
+            </div>
+          </div>
+        </div>
+        <div class="steps" id="steps">
+          <div class="step" data-s="read"><b>1 · Read</b><span>files → facts</span></div>
+          <div class="step" data-s="merge"><b>2 · Merge</b><span>same project, gaps, conflicts</span></div>
+          <div class="step" data-s="grade"><b>3 · Grade</b><span>P1 model, A–D</span></div>
+          <div class="step" data-s="route"><b>4 · Route</b><span>who gets the list</span></div>
+        </div>
+        <ul class="log" id="log" aria-live="polite"></ul>
+      </section>
+
+      <section class="panel" id="resultPanel" hidden>
+        <h2>New-bid list</h2>
+        <div class="stats" id="stats"></div>
+        <div class="trace" id="trace"></div>
+        <div class="tablewrap"><table><thead><tr><th>Grade</th><th>Project</th><th>Won by</th><th>Size</th><th>Schedule</th><th>What raises the risk / flags</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+        <p class="note">A = highest risk, D = lowest risk. Risk drivers compare each project with a typical past project. Grades use the team’s Project 1 model (learned on FY2017–22).</p>
+        <div class="handoff" id="handoff">
+          <div class="ho-t"><b>Send to head office</b><p class="note" id="hoNote"></p></div>
+          <button class="btn" id="hoSend" type="button">Send to head office</button>
+        </div>
+      </section>
+
+      <section class="panel" id="routePanel" hidden>
+        <div class="say">
+          <div class="avatar ai" aria-hidden="true">AI</div>
+          <div class="bubble ai"><b>Who should get this list?</b><span class="note">Pick the recipients. Nothing is sent until you approve.</span></div>
+        </div>
+        <div class="who" id="who"></div>
+        <p class="note" id="whoNote"></p>
+        <div class="row"><button class="btn" id="approve" type="button">Approve and prepare email</button><button class="btn ghost" id="saveCsv" type="button">Save list as CSV</button></div>
+        <div id="mailBox" hidden style="display:flex;flex-direction:column;gap:10px">
+          <div class="row"><span class="label">To</span><span class="addr" id="toAddr"></span><button class="btn ghost small" id="copyTo" type="button">Copy</button></div>
+          <input id="subj" type="text" aria-label="Subject">
+          <textarea id="body" class="mailbody" aria-label="Message"></textarea>
+          <div class="row"><a class="btn" id="mailLink" href="#" target="_blank" rel="noopener">Send from mail app</a><button class="btn ghost" id="copyBody" type="button">Copy message</button></div>
+          <p class="note">The mail app opens with everything filled in; press Send there. If it does not open, copy the address and message.</p>
+        </div>
+        <p class="note">To add, change or remove people, use <a href="#recipPanel">Email recipients</a> below.</p>
+      </section>
+
+      <section class="panel" id="recipPanel">
+        <h2>Email recipients <span class="note" id="recipCount"></span></h2>
+        <p class="sub">The people the agent can send the bid list to. You can change this list at any time, before or after a run. The list is shared with everyone who uses this page.</p>
+        <div id="contactsEdit" class="clist"></div>
+        <div class="addrow">
+          <input id="c_name" placeholder="Name" aria-label="Name"><input id="c_email" type="email" placeholder="Email" aria-label="Email">
+          <select id="c_role" aria-label="Team"><option value="estimating">Estimating</option><option value="review">Bid review</option></select>
+          <button class="btn small" id="c_add" type="button">Add</button>
+        </div>
+        <p class="note" id="c_status" role="status"></p>
+      </section>
+    </div>
+  </div>
+  </div>
+
+  <div id="viewPipe" hidden>
+    <section class="panel">
+      <div class="ph-row">
+        <div>
+          <h2>Branch pipeline vs sales targets</h2>
+          <p class="sub">Every branch folder and month folder in one Google Drive folder. Expected sales count in the fiscal year (April–March) when the building is completed. All numbers are fictional demo data.</p>
+        </div>
+        <div class="ph-ctl">
+          <label class="label" for="pFY">Fiscal year</label>
+          <select id="pFY"><option value="2027">FY2027 (Apr 2027 – Mar 2028)</option><option value="2028" selected>FY2028 (Apr 2028 – Mar 2029)</option><option value="2029">FY2029 (Apr 2029 – Mar 2030)</option></select>
+        </div>
+      </div>
+      <div class="fset"><span class="label">Folder</span><span class="fname" id="pfName"></span><button class="linkish" id="pfChange" type="button">Change</button></div>
+      <div class="fedit" id="pfEdit" hidden>
+        <input id="pfInput" type="text" placeholder="Paste the Google Drive link of the folder that holds the branch folders" aria-label="Google Drive folder link">
+        <div class="row"><button class="btn small" id="pfSave" type="button">Use this folder</button><button class="btn ghost small" id="pfReset" type="button" hidden>Back to the demo folder</button></div>
+        <p class="note">Inside it: one folder per branch, and inside each branch one folder per month (for example 2026-11). The agent keeps using this folder for you until you change it.</p>
+        <p class="note" id="pfNote" role="status"></p>
+      </div>
+      <div class="prun">
+        <div class="row"><button class="btn" id="pRun" type="button">Run agent</button><button class="btn ghost" id="pPrep" type="button">Show prepared result</button><button class="btn ghost small" id="pStop" type="button" hidden>Stop</button><button class="btn ghost small" id="pClear" type="button" hidden title="Delete the saved pipeline so the next run starts from zero">Reset saved pipeline</button></div>
+        <div class="does">
+          <p class="does-t">One click on <b>Run agent</b> does all of this:</p>
+          <ol>
+            <li>Opens every branch folder and every month folder</li>
+            <li>Reads only the files it has not read before</li>
+            <li>Adds new facts to projects it already knows (size, budget, schedule)</li>
+            <li>Marks a project Won or Lost only when a stamped award or lost-bid form arrives</li>
+            <li>Grades each project A–D with the Project 1 model</li>
+            <li>Adds up expected sales by branch and fiscal year, and compares them with the targets</li>
+          </ol>
+          <p class="note" id="pNote">The pipeline is saved and shared with everyone who uses this page. Each run reads only the files it has not read before. In the demo, September to week 3 of November is already in (earlier monthly runs), so a run after Tokyo’s hand-off reads just those new files and takes about 20 seconds.</p>
+        </div>
+      </div>
+      <p class="pstat" id="pStatus" role="status"></p>
+    </section>
+
+    <div id="stageHostP"></div>
+    <section class="panel" id="pLogPanel" hidden>
+      <h2>Agent work log</h2>
+      <ol class="log" id="pLog" aria-live="polite"></ol>
+    </section>
+
+    <div id="pBody" hidden>
+      <div class="asof" role="group" aria-label="As of month"><span class="label">As of</span><div class="seg" id="pAsOf"></div><span class="note" id="pAsOfNote"></span></div>
+      <div class="kpis" id="pKpis"></div>
+      <div class="pgrid">
+        <section class="panel"><h3>Japan · share of target already won</h3><div id="pMap" class="pmap"></div><div class="legend" id="pLegendMap"></div></section>
+        <section class="panel"><h3>By branch · expected sales vs target <span class="note">(¥ billion)</span></h3><div class="legend" id="pLegend"></div><div id="pBars" class="pbars"></div></section>
+      </div>
+      <section class="panel" id="pDetail"></section>
+    </div>
+    <section class="panel pempty" id="pEmpty"><p><b>No pipeline yet.</b> Press <b>Run agent</b> to read the branch folders, or <b>Show prepared result</b> to see the demo answer without Google Drive or Claude.</p></section>
+  </div>
+
+  <p class="foot">Prototype for 15.071 Project 2. All files, companies and people in the demo inbox are fictional. Grades come from the Project 1 model (blend of a logistic model and a random forest, 12 bid-time inputs); a person approves every email.</p>
+</div>
+
+<script id="modelData" type="application/json">__modelData__</script>
+<script id="inboxData" type="application/json">__inboxData__</script>
+<script id="preparedData" type="application/json">__preparedData__</script>
+<script id="typicalData" type="application/json">__typicalData__</script>
+<script id="pipeData" type="application/json">__pipeData__</script>
+<script id="japanData" type="application/json">__japanData__</script>
+<script id="demoTree" type="application/json">__demoTree__</script>
+<script>
+__SCORE__</script>
+<script>
+__APP__</script>
+

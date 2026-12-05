@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+# stray screenshot folder created by mistake
+undefined/
